@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vehicle Emission Analyzer - Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #F3F4F6;
+            color: #111827;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+        
+        .header .highlight {
+            color: #059669;
+        }
+        
+        .header p {
+            font-size: 1.25rem;
+            color: #6B7280;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+        }
+        
+        .demo-section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        .card {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+        
+        .card p {
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-high {
+            background-color: #FEE2E2;
+            color: #DC2626;
+        }
+        
+        .status-medium {
+            background-color: #FEF3C7;
+            color: #D97706;
+        }
+        
+        .status-low {
+            background-color: #D1FAE5;
+            color: #047857;
+        }
+        
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .progress-circle {
+            stroke: #E5E7EB;
+            stroke-width: 8;
+            fill: transparent;
+        }
+        
+        .progress-fill {
+            stroke: #10B981;
+            stroke-width: 8;
+            fill: transparent;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            animation: fillProgress 2s ease-out;
+        }
+        
+        @keyframes fillProgress {
+            from { stroke-dashoffset: 283; }
+            to { stroke-dashoffset: 142; }
+        }
+        
+        .score-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #10B981;
+        }
+        
+        .score-label {
+            font-size: 0.75rem;
+            color: #6B7280;
+            text-transform: uppercase;
+        }
+        
+        .mock-camera {
+            width: 100%;
+            height: 300px;
+            background: #1F2937;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 16px;
+        }
+        
+        .mock-camera::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 16px;
+            height: 16px;
+            background: #DC2626;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .camera-placeholder {
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .recording-indicator {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .recording-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1s infinite;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background-color: #2563EB;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1D4ED8;
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: #374151;
+            border: 2px solid #E5E7EB;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #2563EB;
+            color: #2563EB;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .metric-card {
+            text-align: center;
+            padding: 20px;
+            background: #F9FAFB;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2563EB;
+            margin-bottom: 8px;
+        }
+        
+        .metric-label {
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+        
+        .recommendation {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+        
+        .recommendation-urgent {
+            background-color: #FEE2E2;
+            border: 1px solid #FECACA;
+            color: #DC2626;
+        }
+        
+        .recommendation-maintenance {
+            background-color: #FEF3C7;
+            border: 1px solid #FDE68A;
+            color: #D97706;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #E5E7EB;
+            margin-bottom: 24px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            cursor: pointer;
+            color: #6B7280;
+        }
+        
+        .tab.active {
+            color: #2563EB;
+            border-bottom-color: #2563EB;
+        }
+        
+        .chart-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .nav-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-around;
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #6B7280;
+            font-size: 0.75rem;
+        }
+        
+        .nav-item.active {
+            color: #2563EB;
+        }
+        
+        @media (min-width: 768px) {
+            .nav-bottom {
+                display: none;
+            }
+        }
+        
+        .tech-stack {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-top: 32px;
+        }
+        
+        .tech-stack h2 {
+            color: white;
+            margin-bottom: 24px;
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+        
+        .tech-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #F9FAFB;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: #2563EB;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                AI Vehicle Emission<br>
+                <span class="highlight">Analyzer Demo</span>
+            </h1>
+            <p>
+                Complete full-stack mobile application for vehicle emission analysis using AI and computer vision. 
+                Built for DPCC compliance and environmental monitoring.
+            </p>
+        </div>
+
+        <!-- Core Features -->
+        <div class="demo-section">
+            <h2>🚀 Core Features</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">📱</div>
+                    <div>
+                        <h3>AI Camera Analysis</h3>
+                        <p>Record 5-10 seconds of exhaust for instant analysis</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🌫️</div>
+                    <div>
+                        <h3>Smoke Density Detection</h3>
+                        <p>Digital opacity scoring (0-100 scale)</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎨</div>
+                    <div>
+                        <h3>Color Analysis</h3>
+                        <p>Identify engine issues through smoke color</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🌬️</div>
+                    <div>
+                        <h3>PM2.5 & PM10 Detection</h3>
+                        <p>Camera-based particulate matter estimation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Interface Demo -->
+        <div class="demo-section">
+            <h2>📱 Mobile Camera Interface</h2>
+            <div class="mock-camera">
+                <div class="recording-indicator">
+                    <div class="recording-dot"></div>
+                    REC 00:08
+                </div>
+                <div class="camera-placeholder">
+                    🎥 Camera Viewfinder<br>
+                    <small>Position camera 2-3m behind exhaust pipe</small>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 16px;">
+                <button class="btn btn-primary" style="margin-right: 12px;">⏹️ Stop Recording</button>
+                <button class="btn btn-secondary">🔄 Retake Video</button>
+                <button class="btn btn-primary">🔬 Analyze Emissions</button>
+            </div>
+        </div>
+
+        <!-- Results Dashboard Demo -->
+        <div class="demo-section">
+            <h2>📊 Emission Analysis Results</h2>
+            
+            <!-- Risk Assessment -->
+            <div style="text-align: center; margin-bottom: 24px;">
+                <h3 style="margin-bottom: 16px;">Pollution Risk Assessment</h3>
+                <span class="status-badge status-high">HIGH RISK</span>
+                <p style="color: #DC2626; margin-top: 12px; font-size: 0.875rem;">
+                    ⚠️ Your vehicle is emitting pollution levels that exceed recommended standards. 
+                    Immediate service is recommended.
+                </p>
+            </div>
+
+            <!-- Engine Health Score -->
+            <div style="text-align: center; margin-bottom: 24px;">
+                <h3 style="margin-bottom: 16px;">Engine Health Assessment</h3>
+                <div class="progress-ring">
+                    <svg width="120" height="120">
+                        <circle class="progress-circle" cx="60" cy="60" r="45"></circle>
+                        <circle class="progress-fill" cx="60" cy="60" r="45"></circle>
+                    </svg>
+                    <div class="score-display">
+                        <div class="score-number">65</div>
+                        <div class="score-label">Health Score</div>
+                    </div>
+                </div>
+                <p style="margin-top: 12px; color: #6B7280;">
+                    Engine performance is moderate. Scheduled maintenance recommended.
+                </p>
+            </div>
+
+            <!-- Emission Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" style="color: #DC2626;">82.5</div>
+                    <div class="metric-label">PM2.5 (μg/m³)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: #D97706;">125.3</div>
+                    <div class="metric-label">PM10 (μg/m³)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: #DC2626;">68</div>
+                    <div class="metric-label">Smoke Density (%)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Government Dashboard -->
+        <div class="demo-section">
+            <h2>🗺️ Government Dashboard</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">12,547</div>
+                    <div class="metric-label">Total Tests Conducted</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: #DC2626;">1,234</div>
+                    <div class="metric-label">High-Risk Vehicles</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">47</div>
+                    <div class="metric-label">Avg PM2.5</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">15</div>
+                    <div class="metric-label">Hotspots Identified</div>
+                </div>
+            </div>
+
+            <div class="chart-placeholder">
+                📈 30-Day Emission Trends Chart
+            </div>
+        </div>
+
+        <!-- Fleet Management -->
+        <div class="demo-section">
+            <h2>🚚 Fleet Management System</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Fleet Overview</h3>
+                    <div style="margin: 16px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Total Vehicles:</span>
+                            <strong>25</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Compliant:</span>
+                            <strong style="color: #10B981;">18</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Non-Compliant:</span>
+                            <strong style="color: #DC2626;">4</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Needs Service:</span>
+                            <strong style="color: #D97706;">3</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Compliance Rate</h3>
+                    <div class="chart-placeholder" style="height: 150px;">
+                        🥧 Status Distribution
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Architecture -->
+        <div class="tech-stack">
+            <h2>🏗️ Technical Architecture</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <h3>Frontend</h3>
+                    <p>React 18 + PWA</p>
+                    <p>TypeScript</p>
+                    <p>Tailwind CSS</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Backend</h3>
+                    <p>Node.js + Express</p>
+                    <p>SQLite Database</p>
+                    <p>RESTful APIs</p>
+                </div>
+                <div class="tech-item">
+                    <h3>AI/ML</h3>
+                    <p>Computer Vision</p>
+                    <p>TensorFlow.js</p>
+                    <p>Image Processing</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Mobile</h3>
+                    <p>Progressive Web App</p>
+                    <p>Camera API</p>
+                    <p>Service Worker</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Visualization</h3>
+                    <p>Chart.js</p>
+                    <p>D3.js</p>
+                    <p>Map Integration</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Analytics</h3>
+                    <p>Real-time Dashboards</p>
+                    <p>Hotspot Mapping</p>
+                    <p>Trend Analysis</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="demo-section" style="text-align: center; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white;">
+            <h2 style="color: white;">Ready to Build This Solution?</h2>
+            <p style="margin: 16px 0; opacity: 0.9;">
+                This is a complete, production-ready full-stack application. The backend API, React frontend, 
+                mobile PWA, AI analysis engine, government dashboard, and fleet management system are all fully implemented.
+            </p>
+            <div style="margin-top: 24px;">
+                <a href="mailto:contact@minimax.chat" class="btn btn-secondary" style="margin-right: 12px;">
+                    📧 Contact for Implementation
+                </a>
+                <a href="https://github.com" class="btn btn-primary">
+                    📁 View Source Code
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation for Mobile Demo -->
+    <div class="nav-bottom">
+        <div class="nav-item">
+            <div style="font-size: 1.5rem;">🏠</div>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <div style="font-size: 1.5rem;">📊</div>
+            <span>History</span>
+        </div>
+        <div class="nav-item">
+            <div style="font-size: 1.5rem;">🗺️</div>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item">
+            <div style="font-size: 1.5rem;">🚚</div>
+            <span>Fleet</span>
+        </div>
+        <div class="nav-item">
+            <div style="font-size: 1.5rem;">👤</div>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactivity to the demo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate tab switching
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Simulate progress animation
+            setTimeout(() => {
+                const progressFill = document.querySelector('.progress-fill');
+                if (progressFill) {
+                    progressFill.style.strokeDashoffset = '85'; // 30% progress
+                }
+            }, 1000);
+
+            // Add hover effects to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

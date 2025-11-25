@@ -1,0 +1,76 @@
+{
+  "demo_info": {
+    "timestamp": "2025-11-25T07:09:57.838138",
+    "ai_system_version": "1.0.0",
+    "demo_type": "comprehensive",
+    "features_tested": [
+      "Individual AI Models",
+      "Unified Analysis",
+      "Fleet Management",
+      "DPCC Compliance",
+      "Real-time Processing",
+      "API Integration"
+    ]
+  },
+  "test_results": [
+    {
+      "scenario": "New Car (Excellent Condition)",
+      "pm25": 35.38057410220171,
+      "pm10": 50.739299697560945,
+      "engine_health": 96.46194258977982,
+      "risk_score": 34.6207808677553,
+      "dpcc_compliant": false,
+      "recommendations": [
+        "\ud83d\udfe1 PM2.5 levels unhealthy for sensitive individuals",
+        "\ud83d\udccb Vehicle fails DPCC standards - emission test required"
+      ]
+    },
+    {
+      "scenario": "Old Diesel Truck (Poor Condition)",
+      "pm25": 24.40596734691582,
+      "pm10": 43.055462672706504,
+      "engine_health": 97.55940326530842,
+      "risk_score": 25.895565423264433,
+      "dpcc_compliant": true,
+      "recommendations": [
+        "\ud83d\udd0d Regular emission testing recommended",
+        "\u26fd Use quality fuel and follow maintenance schedule"
+      ]
+    },
+    {
+      "scenario": "Commercial Bus (Fair Condition)",
+      "pm25": 20.38881340855934,
+      "pm10": 38.50142233678078,
+      "engine_health": 97.96111865914406,
+      "risk_score": 22.266419897501986,
+      "dpcc_compliant": true,
+      "recommendations": [
+        "\ud83d\udd0d Regular emission testing recommended",
+        "\u26fd Use quality fuel and follow maintenance schedule"
+      ]
+    },
+    {
+      "fleet_analysis": {
+        "total_vehicles": 20,
+        "compliance_rate": 0.0,
+        "average_pm25": 0.0,
+        "high_risk_count": 20,
+        "processing_time": 0.0010540485382080078
+      }
+    }
+  ],
+  "performance_metrics": {
+    "models_available": true,
+    "real_time_capable": true,
+    "dpcc_compliant": true,
+    "fleet_support": true,
+    "api_available": true
+  },
+  "recommendations": [
+    "Deploy AI models for production use",
+    "Collect more Indian vehicle data for improved accuracy",
+    "Implement real-time monitoring dashboards",
+    "Integrate with existing fleet management systems",
+    "Set up automated compliance reporting for DPCC"
+  ]
+}

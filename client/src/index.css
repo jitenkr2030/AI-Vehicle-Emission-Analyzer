@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles following the design system */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #F3F4F6;
+  color: #111827;
+  line-height: 1.5;
+}
+
+/* Component Styles */
+@layer components {
+  .dashboard-card {
+    @apply bg-white rounded-card shadow-md p-xl;
+  }
+  
+  .primary-button {
+    @apply bg-secondary-500 hover:bg-secondary-700 text-white font-semibold py-4 px-6 rounded-button transition-all duration-200 transform active:scale-98;
+  }
+  
+  .secondary-button {
+    @apply bg-white border-2 border-neutral-200 hover:border-secondary-500 text-neutral-700 hover:text-secondary-500 font-semibold py-4 px-6 rounded-button transition-all duration-200;
+  }
+  
+  .risk-badge {
+    @apply px-sm py-2 rounded-full text-sm font-semibold;
+  }
+  
+  .risk-low {
+    @apply bg-primary-100 text-primary-700;
+  }
+  
+  .risk-medium {
+    @apply bg-yellow-100 text-yellow-800;
+  }
+  
+  .risk-high {
+    @apply bg-red-100 text-red-700;
+  }
+  
+  .emission-score {
+    @apply text-5xl font-bold text-center;
+  }
+  
+  .progress-ring {
+    transform: rotate(-90deg);
+  }
+  
+  .progress-ring-circle {
+    transition: stroke-dashoffset 0.5s ease-in-out;
+  }
+  
+  .nav-item {
+    @apply flex flex-col items-center justify-center h-20 px-4 transition-all duration-200;
+  }
+  
+  .nav-item.active {
+    @apply text-secondary-500 bg-secondary-50 rounded-lg;
+  }
+  
+  .nav-item.inactive {
+    @apply text-neutral-400;
+  }
+  
+  .bottom-nav {
+    @apply fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 flex justify-around items-center;
+    height: 80px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .main-content {
+    @apply pb-20; /* Account for bottom navigation */
+  }
+  
+  .camera-container {
+    @apply relative w-full h-80 bg-neutral-900 rounded-card overflow-hidden;
+  }
+  
+  .camera-overlay {
+    @apply absolute inset-0 flex items-center justify-center;
+  }
+  
+  .recording-indicator {
+    @apply absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center;
+  }
+  
+  .recording-dot {
+    @apply w-2 h-2 bg-white rounded-full mr-2 animate-pulse;
+  }
+}
+
+/* Utility Classes */
+@layer utilities {
+  .text-display {
+    @apply text-6xl font-bold;
+  }
+  
+  .text-h1 {
+    @apply text-4xl font-bold;
+  }
+  
+  .text-h2 {
+    @apply text-2xl font-semibold;
+  }
+  
+  .text-h3 {
+    @apply text-xl font-semibold;
+  }
+  
+  .scale-98 {
+    transform: scale(0.98);
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Loading Animation */
+.loading-spinner {
+  @apply inline-block w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin;
+}
+
+/* Chart Styles */
+.chart-container {
+  @apply w-full h-64 relative;
+}
+
+.chart-tooltip {
+  @apply bg-neutral-800 text-white px-3 py-2 rounded-lg text-sm shadow-lg;
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+  .dashboard-grid {
+    @apply grid grid-cols-2 gap-xl;
+  }
+  
+  .chart-container {
+    @apply h-80;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    @apply grid-cols-3;
+  }
+  
+  .bottom-nav {
+    @apply hidden;
+  }
+  
+  .main-content {
+    @apply pb-0;
+  }
+  
+  .side-nav {
+    @apply fixed left-0 top-0 w-64 h-full bg-white border-r border-neutral-200 pt-xl;
+  }
+}
+
+/* Animation Keyframes */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+/* Print Styles */
+@media print {
+  .bottom-nav,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .dashboard-card {
+    @apply border-2 border-neutral-800;
+  }
+  
+  .primary-button {
+    @apply border-2 border-secondary-700;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .primary-button,
+  .secondary-button,
+  .nav-item,
+  .progress-ring-circle {
+    transition: none;
+  }
+  
+  .animate-pulse,
+  .animate-pulse-slow,
+  .animate-spin {
+    animation: none;
+  }
+}
